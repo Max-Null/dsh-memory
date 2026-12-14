@@ -595,6 +595,19 @@ export class MemoryEngine extends Service {
     super(ctx, 'memory')
   }
 
+  /**
+   * 通知观察者一次已落盘的记忆变化。0.3.0 的 `ctx.emit` 会把所有监听器跑完，
+   * 并把他们抛出的同步错误聚成 `AggregateError`——监听器失败不能让已经写入成功
+   * 的调用方收到异常。
+   */
+  private emitChanged(change: MemoryChange): void {
+    try {
+      this.ctx.emit('memory/changed', change)
+    } catch (error) {
+      this.ctx.logger?.warn?.(`dsh-memory: memory/changed listener failed: ${error instanceof Error ? error.message : String(error)}`)
+    }
+  }
+
   protected async [Service.init](): Promise<void> {
     // backend 注册是**一个 effect**：`dsh-storage` 的 `BackendRegistry.register()` 契约是
     // 「registration is an effect: the returned disposer removes the name」。丢掉那个 disposer
@@ -1217,7 +1230,7 @@ export class MemoryEngine extends Service {
     }
     await this.putBlock(table, id, block)
     const record = toRecord(id, block)
-    this.ctx.emit('memory/changed', { operation: 'remembered', record })
+    this.emitChanged({ operation: 'remembered', record })
     return record
   }
 
@@ -1652,7 +1665,7 @@ export class MemoryEngine extends Service {
               injectedAuto: false,
             }
         await this.putBlock(table, id, updated)
-        this.ctx.emit('memory/changed', { operation: 'status', id: MemoryId(id), status: normalizeBlock(updated).status })
+        this.emitChanged({ operation: 'status', id: MemoryId(id), status: normalizeBlock(updated).status })
         changed += 1
       }
     }
@@ -1745,13 +1758,13 @@ export class MemoryEngine extends Service {
   /** {@link forget} 的实现体；必须经 `writeScope` 进入。 */
   private async forgetInner(id: MemoryId, projectCwd?: string): Promise<boolean> {
     if (await this.requireTable('global').delete(id)) {
-      this.ctx.emit('memory/changed', { operation: 'forgotten', id })
+      this.emitChanged({ operation: 'forgotten', id })
       return true
     }
     // ④-A：删除要能命中链上的祖先表——「检索得到却删不掉」是最别扭的一种不一致
     for (const { table } of await this.projectChainTables(projectCwd)) {
       if (await table.delete(id)) {
-        this.ctx.emit('memory/changed', { operation: 'forgotten', id })
+        this.emitChanged({ operation: 'forgotten', id })
         return true
       }
     }
@@ -1799,7 +1812,7 @@ export class MemoryEngine extends Service {
     const sourceStillSees = target.kind === 'global'
       || (found.key !== 'global' && MemoryEngine.isAncestorOrSelf(target.key, found.key))
     const movedTo = target.kind === 'global' ? 'global' : target.key
-    this.ctx.emit('memory/changed', { operation: 'moved', id, from: found.key, to: movedTo })
+    this.emitChanged({ operation: 'moved', id, from: found.key, to: movedTo })
     return { id, from: found.key, to: movedTo, sourceStillSees }
   }
 
@@ -1892,7 +1905,7 @@ export class MemoryEngine extends Service {
     }
     await this.putBlock(table, id, updated)
     const record = toRecord(id, updated)
-    this.ctx.emit('memory/changed', { operation: 'status', id, status })
+    this.emitChanged({ operation: 'status', id, status })
     return record
   }
 
@@ -1930,7 +1943,7 @@ export class MemoryEngine extends Service {
     }
     await this.putBlock(found.table, id, updated)
     const record = toRecord(id, updated)
-    this.ctx.emit('memory/changed', { operation: 'injected', id, injected })
+    this.emitChanged({ operation: 'injected', id, injected })
     return record
   }
 
@@ -1994,7 +2007,7 @@ export class MemoryEngine extends Service {
       updatedAt: Date.now(),
     }
     await this.putBlock(found.table, id, updated)
-    this.ctx.emit('memory/changed', { operation: 'status', id, status: normalizeBlock(updated).status })
+    this.emitChanged({ operation: 'status', id, status: normalizeBlock(updated).status })
     return updated
   }
 
@@ -2028,7 +2041,7 @@ export class MemoryEngine extends Service {
       }
       await this.putBlock(table, id, block)
       const record = toRecord(id, block)
-      this.ctx.emit('memory/changed', { operation: 'remembered', record })
+      this.emitChanged({ operation: 'remembered', record })
       return record
     })
   }
@@ -2094,11 +2107,11 @@ export class MemoryEngine extends Service {
     // 注入位变化单独发一条事件：客户端与面板据此刷新「常驻」列，只发 status 会漏掉它
     const publish = (previous: StoredBlock, updated: StoredBlock): MemoryRecord => {
       const record = toRecord(id, updated)
-      this.ctx.emit('memory/changed', { operation: 'status', id, status: normalizeBlock(updated).status })
+      this.emitChanged({ operation: 'status', id, status: normalizeBlock(updated).status })
       const wasInjected = normalizeBlock(previous).injected
       const isInjected = normalizeBlock(updated).injected
       if (isInjected !== wasInjected) {
-        this.ctx.emit('memory/changed', { operation: 'injected', id, injected: isInjected })
+        this.emitChanged({ operation: 'injected', id, injected: isInjected })
       }
       return record
     }
