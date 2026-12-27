@@ -28,22 +28,22 @@ importers:
         specifier: ^1.0.2
         version: 1.0.2(@deepseek-ai/cordis@4.0.1)
       '@deepseek-ai/dsh-storage':
-        specifier: 0.2.0-rc.1
+        specifier: 0.2.0-rc.1 || >=0.4.0-alpha.1 <0.4.1-0
         version: 0.2.0-rc.1(@deepseek-ai/cordis@4.0.1)
       '@deepseek-ai/dsh-storage-domain':
-        specifier: 0.2.0-rc.1
+        specifier: 0.2.0-rc.1 || >=0.4.0-alpha.1 <0.4.1-0
         version: 0.2.0-rc.1(@deepseek-ai/cordis@4.0.1)(@deepseek-ai/dsh-invariants@0.2.0-rc.1(@deepseek-ai/cordis@4.0.1))(@deepseek-ai/dsh-storage@0.2.0-rc.1(@deepseek-ai/cordis@4.0.1))
       '@deepseek-ai/dsh-storage-json':
-        specifier: 0.2.0-rc.1
+        specifier: 0.2.0-rc.1 || >=0.4.0-alpha.1 <0.4.1-0
         version: 0.2.0-rc.1(@deepseek-ai/cordis@4.0.1)(@deepseek-ai/dsh-storage@0.2.0-rc.1(@deepseek-ai/cordis@4.0.1))
       '@deepseek-ai/dsh-system-prompt':
-        specifier: 0.2.0-rc.1
+        specifier: 0.2.0-rc.1 || >=0.4.0-alpha.1 <0.4.1-0
         version: 0.2.0-rc.1(@deepseek-ai/cordis@4.0.1)(@deepseek-ai/dsh-invariants@0.2.0-rc.1(@deepseek-ai/cordis@4.0.1))(@deepseek-ai/dsh-llm@0.2.0-rc.1(@deepseek-ai/cordis@4.0.1))(@deepseek-ai/dsh-scope@0.2.0-rc.1(@deepseek-ai/cordis@4.0.1)(@deepseek-ai/dsh-invariants@0.2.0-rc.1(@deepseek-ai/cordis@4.0.1)))
       '@deepseek-ai/dsh-tools':
-        specifier: 0.2.0-rc.1
+        specifier: 0.2.0-rc.1 || >=0.4.0-alpha.1 <0.4.1-0
         version: 0.2.0-rc.1(50e35685e982f613ac6a26e04afffdb8)
       '@deepseek-ai/dsh-typert-protocol':
-        specifier: 0.2.0-rc.1
+        specifier: 0.2.0-rc.1 || >=0.4.0-alpha.1 <0.4.1-0
         version: 0.2.0-rc.1(@deepseek-ai/cordis@4.0.1)
       '@types/node':
         specifier: ^26.2.0
